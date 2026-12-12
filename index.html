@@ -3,771 +3,1945 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>A.L.P.H.A HUD</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-
+<title>Alpha Controller</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-    --bg-base: #07080a;
-    --panel-bg: rgba(13, 15, 20, 0.6);
-    --border-color: rgba(0, 247, 255, 0.12);
-    --border-focus: rgba(0, 247, 255, 0.4);
-    --accent: #00f7ff;
-    --accent-muted: rgba(0, 247, 255, 0.6);
-    --text-main: #f4f4f7;
-    --text-muted: #697586;
-    --danger: #ff3d3d;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: var(--bg-base);
-    color: var(--text-main);
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    overflow: hidden;
-    height: 100vh;
-    position: relative;
-}
-
-.container {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100vh;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: 300px 1fr 320px;
-    gap: 24px;
-}
-
-.panel {
-    border: 1px solid var(--border-color);
-    background: var(--panel-bg);
-    backdrop-filter: blur(16px);
-    border-radius: 14px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    transition: border-color 0.3s ease;
-}
-
-.panel:hover {
-    border-color: rgba(0, 247, 255, 0.2);
-}
-
-.left, .right {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-/* Minimalist Telemetry Center Ring transformed into a interactive button deck */
-.center {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.hud-core {
-    width: 320px;
-    height: 320px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    outline: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.ring {
-    position: absolute;
-    border-radius: 50%;
-    inset: 0;
-    border: 1px solid var(--border-color);
-    animation: coreBreathe 4s ease-in-out infinite;
-    transition: background 0.3s ease, border-color 0.3s ease;
-}
-
-.hud-core:hover .ring {
-    border-color: var(--accent-muted);
-    background: rgba(0, 247, 255, 0.02);
-}
-
-.ring::before {
-    content: "";
-    position: absolute;
-    inset: 12px;
-    border-radius: 50%;
-    border: 1px dashed rgba(0, 247, 255, 0.08);
-}
-
-@keyframes coreBreathe {
-    0%, 100% { transform: scale(1); opacity: 0.8; }
-    50% { transform: scale(1.03); opacity: 1; border-color: rgba(0, 247, 255, 0.25); }
-}
-
-.core-text {
-    z-index: 5;
-    text-align: center;
-    pointer-events: none; /* Let clicks pass directly through text layers safely */
-}
-
-.core-text h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: 6px;
-    color: #fff;
-    transition: transform 0.2s ease;
-}
-
-.hud-core:active .core-text h1 {
-    transform: scale(0.96);
-}
-
-.core-text p {
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: var(--accent);
-    margin-top: 4px;
-    font-weight: 500;
-}
-
-/* Custom UI Subcomponents */
-h3 {
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--text-muted);
-    font-weight: 700;
-    text-transform: uppercase;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding-bottom: 6px;
-}
-
-.stat-item {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.progress {
-    width: 100%;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-top: 6px;
-}
-
-.progress-bar {
-    width: 0%;
-    height: 100%;
-    background: var(--accent);
-    transition: width 0.5s cubic-bezier(0.1, 0.8, 0.2, 1);
-}
-
-/* Date Display Styling */
-.date-widget {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-}
-
-#hud-day {
-    font-size: 36px;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1;
-}
-
-#hud-month {
-    font-size: 14px;
-    letter-spacing: 1px;
-    color: var(--accent);
-    font-weight: 500;
-}
-
-/* Weather & Finance Sections */
-.weather-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-#hud-temp {
-    font-size: 42px;
-    font-weight: 400;
-    color: #fff;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    margin: 4px 0;
-}
-
-#hud-bank-balance {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 28px;
-    font-weight: 500;
-    color: #fff;
-    margin: 8px 0;
-}
-
-#hud-bank-history {
-    flex: 1;
-    overflow-y: auto;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 160px;
-    padding-right: 4px;
-}
-
-#hud-bank-history::-webkit-scrollbar {
-    width: 3px;
-}
-#hud-bank-history::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-}
-
-/* Fixed Inline Terminal Deck */
-.terminal {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(95%, 1100px);
-    height: 200px;
-    border: 1px solid var(--border-color);
-    background: rgba(8, 10, 15, 0.85);
-    backdrop-filter: blur(20px);
-    border-radius: 14px;
-    overflow: hidden;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-}
-
-.terminal-top {
-    padding: 12px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-#terminal {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px 20px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-}
-
-#terminal::-webkit-scrollbar {
-    width: 4px;
-}
-#terminal::-webkit-scrollbar-thumb {
-    background: rgba(0, 247, 255, 0.1);
-    border-radius: 2px;
-}
-
-.line {
-    margin-bottom: 6px;
-    line-height: 1.5;
-}
-
-.user { color: #fff; }
-.alpha { color: var(--accent); }
-.sys { color: #4b5563; }
-
-.input-area {
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    background: rgba(0, 0, 0, 0.2);
-}
-
-.prompt {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #fff;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-}
-
-@media(max-width:1100px){
-    body { overflow-y: auto; }
-    .container {
-        grid-template-columns: 1fr;
-        height: auto;
-        padding-bottom: 260px;
+    :root {
+        --bg-grad: linear-gradient(150deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        --card-bg: #1e293b;
+        --card-btn: #0f172a;
+        --card-btn-active: #38bdf8;
+        --accent-cyan: #38bdf8;
+        --accent-listening: #ef4444; /* Red/Coral color when AI is active */
+        --text-main: #f8fafc;
+        --text-sub: #94a3b8;
+        --border-color: rgba(255, 255, 255, 0.08);
     }
-    .terminal {
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    
+    body {
+        background: var(--bg-grad);
+        color: var(--text-main);
+        min-height: 100vh;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* SVG Icon Helpers */
+    .icon {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Pages Navigation System */
+    .page { display: none; padding: 20px; animation: fadeIn 0.25s ease-out; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Top Navigation Header */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 30px 10px 20px 10px;
+        position: relative;
+        z-index: 50;
+    }
+
+    /* Dropdown Component */
+    .dropdown-wrapper { position: relative; }
+    
+    .dropdown-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 18px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 110%;
+        left: 0;
+        background: #1e293b;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        width: 200px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 100;
+    }
+
+    .dropdown-menu.show { display: flex; }
+
+    .dropdown-item {
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .dropdown-item:hover, .dropdown-item.active {
+        background: rgba(56, 189, 248, 0.12);
+        color: var(--accent-cyan);
+    }
+
+    .header-action-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        color: white;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    /* Fixed Shape Responsive Grid */
+    .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: flex-start;
+    }
+
+    /* Fixed Card Dimensions */
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        width: 165px;
+        height: 145px;
+        border-radius: 24px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        cursor: pointer;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        flex: 0 0 auto; /* STOPS CARD RESIZING */
+        transition: background 0.3s ease, border-color 0.3s ease, transform 0.15s ease;
+    }
+
+    .card:active { transform: scale(0.97); }
+
+    .card-icon {
+        color: var(--accent-cyan);
+        display: flex;
+        align-items: center;
+    }
+
+    .power-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--card-btn);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-sub);
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .power-btn.on {
+        background: var(--accent-cyan);
+        color: #0f172a;
+        border-color: var(--accent-cyan);
+    }
+
+    .card-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.2; }
+    .card-info p { font-size: 13px; color: var(--text-sub); font-weight: 500; }
+
+    /* AI Listening Card State Indicator */
+    .card.ai-card.listening {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: var(--accent-listening);
+    }
+    .card.ai-card.listening .card-icon { color: var(--accent-listening); }
+    .card.ai-card.listening p { color: var(--accent-listening); }
+
+    /* AI Dedicated View Page */
+    .ai-view-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        height: calc(100vh - 140px);
+        padding-bottom: 20px;
+    }
+
+    .ai-core-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    /* Central AI Interactive Circle */
+    .ai-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(56,189,248,0.2) 0%, rgba(30,41,59,1) 70%);
+        border: 2px solid var(--accent-cyan);
+        box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .ai-circle.listening {
+        border-color: var(--accent-listening);
+        background: radial-gradient(circle, rgba(239,68,68,0.3) 0%, rgba(30,41,59,1) 70%);
+        box-shadow: 0 0 45px rgba(239, 68, 68, 0.4);
+        animation: pulseCore 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseCore {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+    }
+
+    .ai-status-text { font-size: 15px; color: var(--text-sub); font-weight: 500; }
+
+    /* Bottom Input Console Bar */
+    .ai-input-bar {
+        width: 100%;
+        max-width: 500px;
+        display: flex;
+        gap: 10px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 8px 12px;
+        border-radius: 20px;
+    }
+
+    .ai-input-bar input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: white;
+        padding: 8px 12px;
+        font-size: 15px;
+    }
+
+    .input-btn {
+        background: var(--card-btn);
+        border: 1px solid var(--border-color);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    /* Banking Page Layout */
+    .balance-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .balance-card span { font-size: 13px; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1px; }
+    .balance-amount { font-size: 38px; font-weight: 700; margin-top: 6px; }
+
+    .tx-list {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 20px;
+    }
+    .tx-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .tx-item:last-child { border-bottom: none; }
+
+    /* Server Stats Gauge Layout */
+    .stat-card-row {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+    .stat-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; }
+    .progress-track {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--accent-cyan); width: 0%; transition: width 0.5s ease; }
+
+    /* 24-Hour Scroll Wheel Time Picker */
+    .time-wheel-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        height: 150px;
+        background: #0f172a;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        padding: 0 16px;
+    }
+    .wheel-col {
+        height: 150px;
+        width: 60px;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .wheel-col::-webkit-scrollbar { display: none; }
+    .wheel-pad { height: 50px; }
+    .wheel-item {
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-sub);
+        scroll-snap-align: center;
+        cursor: pointer;
+        transition: color 0.15s;
+    }
+    .wheel-item.selected { color: var(--accent-cyan); }
+    .wheel-colon { font-size: 24px; font-weight: 700; color: var(--text-sub); }
+    .wheel-label { text-align: center; font-size: 11px; color: var(--text-sub); letter-spacing: 1px; margin-top: 8px; }
+    .wheel-highlight {
+        position: absolute;
+        top: 50px;
+        left: 12px;
+        right: 12px;
+        height: 50px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        background: rgba(56, 189, 248, 0.08);
+        border-radius: 10px;
+        pointer-events: none;
+    }
+
+    /* Fullscreen ringing overlay - hidden by default, only shown by JS while alarm_state.ringing is true */
+    #alarm-ring-overlay {
+        display: none;
         position: fixed;
-        width: calc(100% - 32px);
-        bottom: 16px;
+        inset: 0;
+        z-index: 9999;
+        background: radial-gradient(circle at 50% 30%, #1e293b 0%, #020617 75%);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
     }
-}
+    #alarm-ring-overlay.active { display: flex; }
+    .alarm-ring-content {
+        width: 100%;
+        max-width: 420px;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .alarm-ring-icon {
+        width: 72px; height: 72px;
+        border-radius: 50%;
+        background: rgba(56, 189, 248, 0.12);
+        color: var(--accent-cyan);
+        display: flex; align-items: center; justify-content: center;
+        margin-bottom: 20px;
+        animation: alarm-ring-pulse 1s ease-in-out infinite;
+    }
+    .alarm-ring-icon svg { width: 34px; height: 34px; }
+    @keyframes alarm-ring-pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+        50% { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+    }
+    .alarm-ring-time { font-size: 48px; font-weight: 700; color: white; letter-spacing: 1px; }
+    .alarm-ring-label { font-size: 15px; color: var(--text-sub); margin-top: 6px; margin-bottom: 48px; }
+    .slide-to-stop-track {
+        position: relative;
+        width: 100%;
+        height: 64px;
+        border-radius: 32px;
+        background: #0f172a;
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        touch-action: none;
+    }
+    .slide-to-stop-hint {
+        width: 100%;
+        text-align: center;
+        color: var(--text-sub);
+        font-size: 14px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        pointer-events: none;
+    }
+    .slide-to-stop-handle {
+        position: absolute;
+        left: 4px; top: 4px;
+        width: 56px; height: 56px;
+        border-radius: 50%;
+        background: var(--accent-cyan);
+        color: #0f172a;
+        display: flex; align-items: center; justify-content: center;
+        cursor: grab;
+        touch-action: none;
+    }
+    .slide-to-stop-handle svg { width: 26px; height: 26px; }
+    .slide-to-stop-handle.dragging { cursor: grabbing; transition: none; }
+    .slide-to-stop-handle.snap-back { transition: left 0.25s ease; }
+
+
+    .timer-wheel-container {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 4px;
+        background: #0f172a;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        padding: 0 8px;
+    }
+    .timer-wheel-unit {
+        width: 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: grab;
+        user-select: none;
+        touch-action: pan-y;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+        position: relative;
+    }
+    .timer-wheel-unit .wheel-col {
+        height: 150px;
+        width: 60px;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .timer-wheel-unit .wheel-col::-webkit-scrollbar { display: none; }
+    .timer-wheel-unit .unit-label {
+        font-size: 11px;
+        color: var(--text-sub);
+        letter-spacing: 1px;
+        padding: 8px 0 4px 0;
+    }
+    .timer-wheel-unit.dragging {
+        cursor: grabbing;
+        z-index: 10;
+        opacity: 0.85;
+        transform: scale(1.05);
+        transition: none;
+    }
+    .timer-wheel-unit.dragging .wheel-col { touch-action: none; }
+    .timer-wheel-highlight {
+        position: absolute;
+        top: 50px;
+        left: 12px;
+        right: 12px;
+        height: 50px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        background: rgba(56, 189, 248, 0.08);
+        border-radius: 10px;
+        pointer-events: none;
+    }
+
+    /* Alarm Mode Segmented Toggle */
+    .mode-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-btn {
+        flex: 1;
+        min-width: 100px;
+        padding: 12px 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: #0f172a;
+        color: var(--text-sub);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .mode-btn.selected {
+        background: var(--accent-cyan);
+        color: #0f172a;
+        border-color: var(--accent-cyan);
+    }
+
+    /* Modals */
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 200;
+    }
+    .modal {
+        background: var(--card-bg); border: 1px solid var(--border-color); padding: 24px; border-radius: 24px;
+        width: 90%; max-width: 380px;
+    }
+    .modal input {
+        width: 100%; padding: 12px; margin: 10px 0;
+        border-radius: 12px; border: 1px solid var(--border-color); background: #0f172a; color: white;
+    }
+    .modal button {
+        width: 100%; padding: 12px; border-radius: 12px; border: none;
+        background: var(--accent-cyan); color: #0f172a; font-weight: bold; margin-top: 10px; cursor: pointer;
+    }
+    .modal .modal-divider {
+        display: flex; align-items: center; gap: 10px;
+        color: var(--text-sub); font-size: 12px; letter-spacing: 1px;
+        margin: 18px 0 4px 0;
+    }
+    .modal .modal-divider::before, .modal .modal-divider::after {
+        content: ''; flex: 1; height: 1px; background: var(--border-color);
+    }
+    .modal button.sync-btn {
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: var(--accent-cyan);
+    }
+    .modal button.sync-btn:disabled { opacity: 0.6; cursor: wait; }
 </style>
 </head>
-
 <body>
 
-<div class="container">
-
-    <div class="left">
-        <div class="panel">
-            <div class="date-widget">
-                <span id="hud-day">--</span>
-                <span id="hud-month">--</span>
-            </div>
+<!-- FULLSCREEN ALARM OVERLAY - only shown while an alarm is actively ringing.
+     Blocks the entire app until the person slides it off, so nobody can
+     dismiss the alarm with an accidental tap. -->
+<div id="alarm-ring-overlay">
+    <div class="alarm-ring-content">
+        <div class="alarm-ring-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6v6l4 2"/><circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3"/></svg>
         </div>
+        <div class="alarm-ring-time" id="alarm-ring-time">--:--</div>
+        <div class="alarm-ring-label">Alarm Ringing</div>
 
-        <div class="panel">
-            <h3>System Status</h3>
-            <div style="display:flex; flex-direction:column; gap:12px;">
-                <div>
-                    <div class="stat-item"><span style="color:var(--text-muted)">CPU Usage</span><span id="hud-cpu-txt">--%</span></div>
-                    <div class="progress"><div id="hud-cpu-bar" class="progress-bar"></div></div>
-                </div>
-                <div class="stat-item"><span style="color:var(--text-muted)">Memory Allocation</span><span id="hud-ram-txt">--%</span></div>
-                <div class="stat-item"><span style="color:var(--text-muted)">Network Profile</span><span>STABLE</span></div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h3>Voice Telemetry</h3>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-                <div class="stat-item"><span style="color:var(--text-muted)">Engine Link</span><span id="hud-voice-status" style="color:var(--accent);">STATUS: PASSIVE WATCH</span></div>
-                <div class="stat-item"><span style="color:var(--text-muted)">Microphone</span><span>CONNECTED</span></div>
-                <div class="stat-item"><span style="color:var(--text-muted)">AI Pipeline</span><span>ONLINE</span></div>
+        <div class="slide-to-stop-track" id="slide-to-stop-track">
+            <div class="slide-to-stop-hint">slide to stop</div>
+            <div class="slide-to-stop-handle" id="slide-to-stop-handle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
             </div>
         </div>
     </div>
-
-    <div class="center">
-        <button class="hud-core" id="alphaCoreBtn" onclick="toggleSpeech(event)" title="Click Alpha to Trigger Speech Control">
-            <div class="ring" id="coreRing"></div>
-            <div class="core-text">
-                <h1>ALPHA</h1>
-                <p>INTELLIGENCE DECK</p>
-            </div>
-        </button>
-    </div>
-
-    <div class="right">
-        <div class="panel">
-            <h3>Environment</h3>
-            <div style="font-size: 11px; color: var(--text-muted); letter-spacing: 1px;">SUNGAI BULOH, MY</div>
-            <div id="hud-temp">--°C</div>
-            <div id="hud-condition" style="font-size: 12px; color: var(--accent); font-weight: 500; letter-spacing: 1px; text-transform: uppercase;">LOADING...</div>
-            <div class="weather-metrics" style="margin-top: 4px;">
-                <div>HMD: <span id="hud-humidity" style="color:#fff;">--%</span></div>
-                <div>WND: <span id="hud-wind" style="color:#fff;">-- KM/H</span></div>
-            </div>
-        </div>
-
-        <div class="panel" style="flex: 1;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <h3>Financial State</h3>
-                <button onclick="promptResetSalary()" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;">RESET</button>
-            </div>
-
-            <div id="hud-bank-balance">RM0.00</div>
-
-            <div style="font-size: 10px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">Transaction Log</div>
-            <div id="hud-bank-history"></div>
-        </div>
-    </div>
-
 </div>
 
-<div class="terminal" id="terminalPanel">
-    <div class="terminal-top">ALPHA CORE COMMAND CONSOLE</div>
 
-    <div id="terminal">
-        <div class="line sys">[SYSTEM BOOT SUCCESSFUL]</div>
-        <div class="line sys">[VOICE PIPELINE INITIALIZED]</div>
-        <div class="line sys">[HA GATEWAY CONNECTED]</div>
-        <div id="log"></div>
+<!-- TOP NAVIGATION HEADER -->
+<div class="header">
+    <div class="dropdown-wrapper">
+        <button class="dropdown-btn" onclick="toggleDropdown()">
+            <span id="current-view-title">Devices</span>
+            <svg class="icon" style="width: 18px; height: 18px;" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div class="dropdown-menu" id="nav-dropdown">
+            <div class="dropdown-item" onclick="switchView('ai-page', 'AI Assistant')">
+                <svg class="icon"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+                AI
+            </div>
+            <div class="dropdown-item" onclick="switchView('banking-page', 'Banking')">
+                <svg class="icon"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Banking
+            </div>
+            <div class="dropdown-item" onclick="switchView('stats-page', 'Server Stats')">
+                <svg class="icon"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg>
+                Server stats
+            </div>
+            <div class="dropdown-item active" onclick="switchView('devices-page', 'Devices')">
+                <svg class="icon"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                Devices
+            </div>
+            <div class="dropdown-item" onclick="switchView('alarm-page', 'Alarm')">
+                <svg class="icon"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg>
+                Alarm
+            </div>
+        </div>
     </div>
 
-    <div class="input-area">
-        <div class="prompt">NICKY@ALPHA:~$</div>
-        <input
-            type="text"
-            id="userInput"
-            placeholder="Awaiting terminal transaction input..."
-            autocomplete="off"
-            spellcheck="false"
-            autofocus
-            onkeypress="handleKey(event)"
-        >
+    <button class="header-action-btn" id="add-btn-header" onclick="openAddDeviceModal()">
+        <svg class="icon"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+</div>
+
+<!-- PAGE 1: DEVICES ONLY PAGE -->
+<div id="devices-page" class="page active">
+    <div class="grid" id="device-grid">
+        <!-- Alpha AI Quick Access Box -->
+        <div class="card ai-card" onclick="toggleAI(this)">
+            <div class="card-icon">
+                <svg class="icon"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+            </div>
+            <div class="card-info">
+                <h3>Alpha AI</h3>
+                <p id="card-ai-sub">Tap to speak</p>
+            </div>
+        </div>
+
+        <!-- Banking Quick Access Box -->
+        <div class="card" onclick="switchView('banking-page', 'Banking')">
+            <div class="card-icon">
+                <svg class="icon"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="card-info">
+                <h3>Banking</h3>
+                <p id="card-balance">RM0.00</p>
+            </div>
+        </div>
+
+        <!-- Alarm Quick Access Box (shows countdown while an alarm is armed) -->
+        <div class="card" onclick="switchView('alarm-page', 'Alarm')">
+            <div class="card-icon">
+                <svg class="icon"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg>
+            </div>
+            <div class="card-info">
+                <h3>Alarm</h3>
+                <p id="card-alarm-sub">No Alarm Set</p>
+            </div>
+        </div>
+
+        <!-- Devices from devices.json will load here -->
+    </div>
+</div>
+
+<!-- PAGE 2: DEDICATED AI PAGE -->
+<div id="ai-page" class="page">
+    <div class="ai-view-container">
+        <div class="ai-core-wrapper">
+            <div class="ai-circle" id="main-ai-circle" onclick="toggleAI(this)">
+                <svg class="icon" style="width: 56px; height: 56px;" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+            </div>
+            <div class="ai-status-text" id="ai-status-desc">Tap circle or say "Hey Alpha"</div>
+        </div>
+
+        <div class="ai-input-bar">
+            <input type="text" id="ai-text-input" placeholder="Type command to Alpha..." onkeypress="handleInputKey(event)">
+            <button class="input-btn" onclick="sendTextCommand()">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 3: BANKING PAGE -->
+<div id="banking-page" class="page">
+    <div class="balance-card">
+        <span>Current Balance</span>
+        <div class="balance-amount" id="full-balance">RM0.00</div>
+        <button onclick="promptResetBalance()" style="margin-top: 15px; background: transparent; border: 1px solid var(--border-color); color: var(--text-sub); padding: 6px 14px; border-radius: 10px; cursor: pointer;">Reset Salary Base</button>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button onclick="promptAdjustBalance('add')" style="flex:1; background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.4); color: #34d399; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;">+ Add</button>
+            <button onclick="promptAdjustBalance('subtract')" style="flex:1; background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.4); color: #f87171; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;">− Subtract</button>
+        </div>
+    </div>
+
+    <div class="tx-list">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">TRANSACTION LOG</h4>
+        <div id="tx-container">
+            <!-- Transactions populated via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 4: ALARM PAGE -->
+<div id="alarm-page" class="page">
+    <div class="balance-card">
+        <span>Alarm Status</span>
+        <div class="balance-amount" id="alarm-status-text" style="font-size: 24px;">No Alarm Set</div>
+        <div id="alarm-countdown" style="margin-top: 8px; color: var(--text-sub); font-size: 14px;"></div>
+    </div>
+
+    <div class="tx-list" style="margin-bottom: 20px;">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">ALARM TYPE</h4>
+        <div class="mode-toggle" id="alarm-type-toggle">
+            <button type="button" class="mode-btn selected" data-type="clock" onclick="selectAlarmType('clock')">Clock Time</button>
+            <button type="button" class="mode-btn" data-type="timer" onclick="selectAlarmType('timer')">Timer</button>
+        </div>
+    </div>
+
+    <div class="tx-list" id="clock-time-section" style="margin-bottom: 20px;">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">SET ALARM TIME (24H)</h4>
+        <div class="time-wheel-container">
+            <div class="wheel-col" id="hour-wheel"></div>
+            <div class="wheel-colon">:</div>
+            <div class="wheel-col" id="minute-wheel"></div>
+            <div class="wheel-highlight"></div>
+        </div>
+        <div class="wheel-label">SCROLL TO SET HOUR : MINUTE</div>
+    </div>
+
+    <div class="tx-list" id="timer-duration-section" style="margin-bottom: 20px; display: none;">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">SET COUNTDOWN</h4>
+        <div class="timer-wheel-container" id="timer-wheel-container">
+            <div class="timer-wheel-unit" data-key="hour" id="unit-hour">
+                <div class="wheel-col" id="timer-hour-wheel"></div>
+                <div class="unit-label">HOURS</div>
+            </div>
+            <div class="timer-wheel-unit" data-key="minute" id="unit-minute">
+                <div class="wheel-col" id="timer-minute-wheel"></div>
+                <div class="unit-label">MINUTES</div>
+            </div>
+            <div class="timer-wheel-unit" data-key="second" id="unit-second">
+                <div class="wheel-col" id="timer-second-wheel"></div>
+                <div class="unit-label">SECONDS</div>
+            </div>
+            <div class="timer-wheel-highlight"></div>
+        </div>
+        <div class="wheel-label">SCROLL A COLUMN TO SET VALUE &middot; LONG-PRESS &amp; DRAG TO REORDER</div>
+    </div>
+
+    <div class="tx-list" style="margin-bottom: 20px;">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">ALARM ACTION</h4>
+        <div class="mode-toggle" id="alarm-mode-toggle">
+            <button type="button" class="mode-btn selected" data-mode="blink" onclick="selectAlarmMode('blink')">Blink On/Off</button>
+            <button type="button" class="mode-btn" data-mode="on" onclick="selectAlarmMode('on')">Turn On Only</button>
+            <button type="button" class="mode-btn" data-mode="off" onclick="selectAlarmMode('off')">Turn Off Only</button>
+        </div>
+    </div>
+
+    <div class="tx-list" style="margin-bottom: 20px;">
+        <h4 style="margin-bottom: 12px; font-weight: 600; color: var(--text-sub);">DEVICES</h4>
+        <div id="alarm-device-list">
+            <!-- Checkbox per controllable device, populated by JS -->
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="setAlarm()" style="flex: 1; padding: 14px; border-radius: 12px; border: none; background: var(--accent-cyan); color: #0f172a; font-weight: bold; cursor: pointer;">Set Alarm</button>
+        <button onclick="resetAlarm()" style="flex: 1; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: transparent; color: #f87171; font-weight: bold; cursor: pointer;">Reset</button>
+    </div>
+</div>
+
+<!-- PAGE 5: SERVER STATS PAGE -->
+<div id="stats-page" class="page">
+    <div class="stat-card-row">
+        <div class="stat-header">
+            <span>CPU Usage</span>
+            <span id="cpu-text">--%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="cpu-bar"></div></div>
+    </div>
+
+    <div class="stat-card-row">
+        <div class="stat-header">
+            <span>RAM Memory Usage</span>
+            <span id="ram-text">--%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="ram-bar"></div></div>
+    </div>
+
+    <div class="stat-card-row">
+        <div class="stat-header">
+            <span>Home Assistant Gateway</span>
+            <span style="color: #34d399;">Connected</span>
+        </div>
+    </div>
+</div>
+
+<!-- ADD DEVICE MODAL -->
+<div class="modal-overlay" id="add-modal">
+    <div class="modal">
+        <h3 style="margin-bottom: 10px;">Add New Device</h3>
+        <input type="text" id="dev-name" placeholder="Device Name (e.g., Bedroom Fan)">
+        <input type="text" id="dev-entity" placeholder="Entity ID (e.g., switch.bedroom_fan)">
+        <input type="text" id="dev-type" placeholder="Type (switch / light / fan / climate / sensor)">
+        <button onclick="submitNewDevice()">Add Device</button>
+
+        <div class="modal-divider">OR</div>
+        <button class="sync-btn" id="sync-ha-btn" onclick="syncHADevices(this)">Sync from Home Assistant</button>
+
+        <button style="background: transparent; border: 1px solid var(--border-color); color: white; margin-top: 6px;" onclick="document.getElementById('add-modal').style.display='none'">Cancel</button>
     </div>
 </div>
 
 <script>
-// Main core submission executor
-async function submitQuery(val) {
-    if(!val) return;
+    // Navigation Dropdown
+    function toggleDropdown() {
+        document.getElementById('nav-dropdown').classList.toggle('show');
+    }
 
-    addText(`NICKY$ ${val}`, 'user');
-    document.getElementById('userInput').value = '';
+    window.onclick = function(e) {
+        if (!e.target.closest('.dropdown-wrapper')) {
+            document.getElementById('nav-dropdown').classList.remove('show');
+        }
+    }
 
-    try {
-        const res = await fetch('/ask', {
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({message:val})
+    function switchView(pageId, pageTitle) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('current-view-title').innerText = pageTitle;
+        
+        // Active indicator on menu
+        document.querySelectorAll('.dropdown-item').forEach(item => {
+            item.classList.toggle('active', item.innerText.trim() === pageTitle);
         });
-        const data = await res.json();
-        addText(`A.L.P.H.A> ${data.response}`, 'alpha');
-        speak(data.response);
 
-        if (data.bank) {
-            renderBankData(data.bank);
+        document.getElementById('nav-dropdown').classList.remove('show');
+    }
+
+    function openAddDeviceModal() {
+        document.getElementById('add-modal').style.display = 'flex';
+    }
+
+    // Clean minimalist SVG icons depending on type
+    const lightSvg = `<svg class="icon"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></svg>`;
+    const switchSvg = `<svg class="icon"><path d="M12 22v-5M9 8V2M15 8V2M6 8h12a2 2 0 0 1 2 2v3a6 6 0 0 1-12 0v-3a2 2 0 0 1 2-2z"/></svg>`;
+    const climateSvg = `<svg class="icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+    const sensorSvg = `<svg class="icon"><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const fanSvg = `<svg class="icon"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2.5 0 3 3.5-2 7M14 12c4 0 7 1 7 4 0 2.5-3.5 3-7-2M12 14c0 4-1 7-4 7-2.5 0-3-3.5 2-7M10 12c-4 0-7-1-7-4 0-2.5 3.5-3 7 2"/></svg>`;
+    const powerSvg = `<svg class="icon" style="width: 18px; height: 18px;"><path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>`;
+
+    function iconFor(type) {
+        if (type === 'light') return lightSvg;
+        if (type === 'climate') return climateSvg;
+        if (type === 'sensor') return sensorSvg;
+        if (type === 'fan') return fanSvg;
+        return switchSvg;
+    }
+
+    // Load Devices dynamically from the backend (which reads devices.json
+    // and asks Home Assistant for each device's live state)
+    async function loadDevices() {
+        try {
+            const res = await fetch('/api/devices');
+            const devices = await res.json();
+            const grid = document.getElementById('device-grid');
+
+            // Remove previous device cards (keep the static cards at index 0-2:
+            // AI, Banking, Alarm)
+            Array.from(grid.children).forEach((child, index) => {
+                if(index > 2) child.remove();
+            });
+
+            const names = Object.keys(devices);
+            if (names.length === 0) {
+                grid.insertAdjacentHTML('beforeend', `
+                    <div class="card" style="align-items:center; justify-content:center; text-align:center; color: var(--text-sub);" onclick="openAddDeviceModal()">
+                        <div>
+                            <div style="font-size:28px; margin-bottom:6px;">+</div>
+                            <div style="font-size:13px;">Add your first device</div>
+                        </div>
+                    </div>
+                `);
+                return;
+            }
+
+            for (const [name, info] of Object.entries(devices)) {
+                const isOn = info.state === 'on';
+                const controllable = info.type !== 'sensor';
+                const stateLabel = info.type === 'sensor'
+                    ? (info.state === 'n/a' ? '--' : info.state)
+                    : (info.state === 'unknown' ? 'Unreachable' : (isOn ? 'On' : 'Off'));
+
+                const cardHtml = `
+                    <div class="card" data-device="${name}">
+                        <div class="card-icon">${iconFor(info.type)}</div>
+                        ${controllable ? `<button class="power-btn ${isOn ? 'on' : ''}" onclick="toggleDevice('${name}', this)">${powerSvg}</button>` : ''}
+                        <div class="card-info">
+                            <h3>${name}</h3>
+                            <p class="state-txt">${stateLabel}</p>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            }
+        } catch (e) { console.error("Error loading devices", e); }
+    }
+
+    // Lightweight refresh: updates existing cards in place (no re-render/flicker)
+    // so the UI stays in sync if a device is switched on/off outside the app.
+    async function refreshDeviceStates() {
+        try {
+            const res = await fetch('/api/devices');
+            const devices = await res.json();
+            for (const [name, info] of Object.entries(devices)) {
+                const card = document.querySelector(`.card[data-device="${CSS.escape(name)}"]`);
+                if (!card) continue; // device list changed, next full loadDevices() will catch it
+                const btn = card.querySelector('.power-btn');
+                const txt = card.querySelector('.state-txt');
+                const isOn = info.state === 'on';
+                if (btn) btn.classList.toggle('on', isOn);
+                if (txt) {
+                    txt.innerText = info.type === 'sensor'
+                        ? (info.state === 'n/a' ? '--' : info.state)
+                        : (info.state === 'unknown' ? 'Unreachable' : (isOn ? 'On' : 'Off'));
+                }
+            }
+        } catch (e) { /* stay quiet, next poll will retry */ }
+    }
+
+    async function toggleDevice(name, btnElement) {
+        const isOn = btnElement.classList.contains('on');
+        const action = isOn ? 'off' : 'on';
+        const txt = btnElement.parentElement.querySelector('.state-txt');
+
+        // Optimistic UI update so it feels instant
+        btnElement.classList.toggle('on');
+        txt.innerText = isOn ? 'Off' : 'On';
+
+        try {
+            const res = await fetch('/api/toggle', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name, action: action})
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                // Command failed - revert to the pre-click state
+                btnElement.classList.toggle('on');
+                txt.innerText = isOn ? 'On' : 'Off';
+                return;
+            }
+
+            // Reconcile with the real state Home Assistant reported back
+            const reallyOn = data.state === 'on';
+            btnElement.classList.toggle('on', reallyOn);
+            txt.innerText = data.state === 'unknown' ? 'Unreachable' : (reallyOn ? 'On' : 'Off');
+        } catch(e) {
+            // Network/server error - revert state
+            btnElement.classList.toggle('on');
+            txt.innerText = isOn ? 'On' : 'Off';
+        }
+    }
+
+    async function submitNewDevice() {
+        const payload = {
+            name: document.getElementById('dev-name').value,
+            entity_id: document.getElementById('dev-entity').value,
+            type: document.getElementById('dev-type').value
+        };
+        await fetch('/api/add_device', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        document.getElementById('add-modal').style.display = 'none';
+        loadDevices();
+    }
+
+    // Imports every new device from Home Assistant into Alpha
+    async function syncHADevices(btn) {
+        const originalText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = 'Syncing...';
+        try {
+            const res = await fetch('/api/sync_devices', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                alert(data.added > 0
+                    ? `Imported ${data.added} new device${data.added === 1 ? '' : 's'} from Home Assistant.`
+                    : 'Everything is already up to date. No new devices found.');
+                document.getElementById('add-modal').style.display = 'none';
+                loadDevices();
+                loadAlarmDeviceOptions();
+            } else {
+                alert(data.error || 'Sync failed.');
+            }
+        } catch (e) {
+            alert('Could not reach Alpha server to sync devices.');
+        }
+        btn.disabled = false;
+        btn.innerText = originalText;
+    }
+
+    // Alarm Logic
+    const WHEEL_ITEM_HEIGHT = 50;
+    let selectedHour = '00';
+    let selectedMinute = '00';
+    let selectedAlarmMode = 'blink';
+    let selectedAlarmType = 'clock';
+    let selectedTimerHour = '00';
+    let selectedTimerMinute = '00';
+    let selectedTimerSecond = '00';
+    let timerWheelsBuilt = false;
+
+    function selectAlarmType(type) {
+        selectedAlarmType = type;
+        document.querySelectorAll('#alarm-type-toggle .mode-btn').forEach(b => {
+            b.classList.toggle('selected', b.dataset.type === type);
+        });
+        document.getElementById('clock-time-section').style.display = type === 'clock' ? 'block' : 'none';
+        document.getElementById('timer-duration-section').style.display = type === 'timer' ? 'block' : 'none';
+        // Build the timer wheels lazily, the first time the Timer tab is shown,
+        // since they're hidden (display:none) at page load and scrollTop math
+        // doesn't work reliably on hidden elements.
+        if (type === 'timer' && !timerWheelsBuilt) {
+            initTimerWheels();
+            timerWheelsBuilt = true;
+        }
+    }
+
+    function initTimerWheels() {
+        buildWheel('timer-hour-wheel', 24, v => selectedTimerHour = v);
+        buildWheel('timer-minute-wheel', 60, v => selectedTimerMinute = v);
+        buildWheel('timer-second-wheel', 60, v => selectedTimerSecond = v);
+        setTimerWheels(selectedTimerHour, selectedTimerMinute, selectedTimerSecond);
+        initTimerDragReorder();
+    }
+
+    // Long-press + drag reordering for the H / M / S timer columns.
+    // A short hold with no movement arms drag mode (so an ordinary scroll
+    // gesture, which moves immediately, never gets hijacked); once armed,
+    // dragging the column across a neighbor swaps their order.
+    function initTimerDragReorder() {
+        const container = document.getElementById('timer-wheel-container');
+        if (!container) return;
+        container.querySelectorAll('.timer-wheel-unit').forEach(unit => setupTimerUnitDrag(unit, container));
+    }
+
+    function setupTimerUnitDrag(unit, container) {
+        const HOLD_MS = 450;
+        const MOVE_CANCEL_PX = 10;
+        let holdTimer = null;
+        let dragging = false;
+        let startX = 0, startY = 0, offsetX = 0;
+        let activePointerId = null;
+
+        function clearHold() {
+            if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
         }
 
-    } catch(err) {
-        addText('A.L.P.H.A> Connection failed.', 'alpha');
-    }
-    setTimeout(() => { document.getElementById('userInput').focus(); }, 50);
-}
+        function endDrag() {
+            clearHold();
+            if (dragging) {
+                unit.classList.remove('dragging');
+                unit.style.transform = '';
+                try { unit.releasePointerCapture(activePointerId); } catch (err) {}
+            }
+            dragging = false;
+            activePointerId = null;
+            unit.removeEventListener('pointermove', onPointerMove);
+            unit.removeEventListener('pointerup', endDrag);
+            unit.removeEventListener('pointercancel', endDrag);
+        }
 
-async function handleKey(e){
-    if(e.key === 'Enter'){
-        const input = document.getElementById('userInput');
-        submitQuery(input.value.trim());
-    }
-}
+        function onPointerMove(e) {
+            if (e.pointerId !== activePointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
 
-function addText(text, type){
-    const log = document.getElementById('log');
-    const div = document.createElement('div');
-    div.className = `line ${type}`;
-    div.innerText = text;
-    log.appendChild(div);
+            if (!dragging) {
+                // Moved before the hold finished - this is a scroll attempt, let it through.
+                if (Math.abs(dx) > MOVE_CANCEL_PX || Math.abs(dy) > MOVE_CANCEL_PX) clearHold();
+                return;
+            }
 
-    const terminal = document.getElementById('terminal');
-    terminal.scrollTop = terminal.scrollHeight;
-}
+            e.preventDefault();
+            unit.style.transform = `translateX(${offsetX + dx}px) scale(1.05)`;
 
-function speak(text){
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    speechSynthesis.speak(utterance);
-}
+            const draggedRect = unit.getBoundingClientRect();
+            const draggedCenter = draggedRect.left + draggedRect.width / 2;
+            const siblings = Array.from(container.querySelectorAll('.timer-wheel-unit')).filter(u => u !== unit);
 
-// Helper to choose a random activation chime and speak it out loud
-function playActivationChime() {
-    const chimes = ["Listening", "Yes"];
-    const chosenPhrase = chimes[Math.floor(Math.random() * chimes.length)];
-    
-    const utterance = new SpeechSynthesisUtterance(chosenPhrase);
-    utterance.rate = 1.2;
-    window.speechSynthesis.speak(utterance);
-}
+            for (const sib of siblings) {
+                const rect = sib.getBoundingClientRect();
+                const sibCenter = rect.left + rect.width / 2;
+                if (Math.abs(draggedCenter - sibCenter) < rect.width / 2) {
+                    if (draggedCenter < sibCenter) {
+                        container.insertBefore(unit, sib);
+                    } else {
+                        container.insertBefore(unit, sib.nextSibling);
+                    }
+                    // Re-anchor so the swap doesn't make the column visually jump.
+                    offsetX += dx;
+                    startX = e.clientX;
+                    unit.style.transform = `translateX(${offsetX}px) scale(1.05)`;
+                    break;
+                }
+            }
+        }
 
-// Global interaction handler to enforce full screen and autofocus inputs cleanly
-document.addEventListener('click', function globalInteractionHandler(e) {
-    const userInput = document.getElementById('userInput');
-    const alphaCoreBtn = document.getElementById('alphaCoreBtn');
-    const terminalPanel = document.getElementById('terminalPanel');
-    
-    // Automatically trigger native browser fullscreen window view mode
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => {
-            console.log("Fullscreen request deferred until explicit gesture pipeline alignment:", err.message);
+        unit.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            offsetX = 0;
+            clearHold();
+            holdTimer = setTimeout(() => {
+                dragging = true;
+                unit.classList.add('dragging');
+                try { unit.setPointerCapture(activePointerId); } catch (err) {}
+            }, HOLD_MS);
+            unit.addEventListener('pointermove', onPointerMove);
+            unit.addEventListener('pointerup', endDrag);
+            unit.addEventListener('pointercancel', endDrag);
         });
     }
 
-    // Focus terminal inputs on ambient clicking without capturing explicit button streams
-    if (!terminalPanel.contains(e.target) && !alphaCoreBtn.contains(e.target)) {
-        userInput.focus();
+    function setTimerWheels(h, m, s) {
+        const hourWheel = document.getElementById('timer-hour-wheel');
+        const minuteWheel = document.getElementById('timer-minute-wheel');
+        const secondWheel = document.getElementById('timer-second-wheel');
+        setWheelValue(hourWheel, h, v => selectedTimerHour = v);
+        setWheelValue(minuteWheel, m, v => selectedTimerMinute = v);
+        setWheelValue(secondWheel, s, v => selectedTimerSecond = v);
     }
-});
 
-function updateHUDDate() {
-    const now = new Date();
-    const months = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-    document.getElementById('hud-month').innerText = months[now.getMonth()];
-    document.getElementById('hud-day').innerText = now.getDate();
-}
+    function buildWheel(containerId, max, onChange) {
+        const container = document.getElementById(containerId);
+        let html = '<div class="wheel-pad"></div>';
+        for (let i = 0; i < max; i++) {
+            const v = String(i).padStart(2, '0');
+            html += `<div class="wheel-item" data-val="${v}">${v}</div>`;
+        }
+        html += '<div class="wheel-pad"></div>';
+        container.innerHTML = html;
 
-async function updateHUDSystemStats() {
-    try {
-        const response = await fetch('/system_stats');
-        const data = await response.json();
-        document.getElementById('hud-cpu-txt').innerText = `${Math.round(data.cpu)}%`;
-        document.getElementById('hud-ram-txt').innerText = `${Math.round(data.ram)}%`;
-        document.getElementById('hud-cpu-bar').style.width = `${data.cpu}%`;
-    } catch (err) {
-        console.log("Failed to load real-time system energy usage:", err);
-    }
-}
-
-async function updateHUDWeather() {
-    try {
-        const response = await fetch('/ask', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ message: "weather" })
+        let scrollTimeout;
+        container.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => syncWheelSelection(container, onChange), 120);
         });
-        const data = await response.json();
-        const text = data.response;
+    }
 
-        if(!text || text.includes("failed")) {
-            document.getElementById('hud-condition').innerText = "ERROR LOADING";
+    function syncWheelSelection(container, onChange, snap = true) {
+        const items = container.querySelectorAll('.wheel-item');
+        const index = Math.max(0, Math.min(items.length - 1, Math.round(container.scrollTop / WHEEL_ITEM_HEIGHT)));
+        items.forEach(i => i.classList.remove('selected'));
+        const selectedItem = items[index];
+        if (!selectedItem) return;
+        selectedItem.classList.add('selected');
+        if (snap) container.scrollTo({ top: index * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+        onChange(selectedItem.dataset.val);
+    }
+
+    function setWheelValue(container, val, onChange) {
+        const idx = parseInt(val, 10);
+        if (isNaN(idx)) return;
+        container.scrollTop = idx * WHEEL_ITEM_HEIGHT;
+        syncWheelSelection(container, onChange, false);
+    }
+
+    function initTimeWheels() {
+        const hourWheel = document.getElementById('hour-wheel');
+        const minuteWheel = document.getElementById('minute-wheel');
+        buildWheel('hour-wheel', 24, v => selectedHour = v);
+        buildWheel('minute-wheel', 60, v => selectedMinute = v);
+        // Default to the current time so it's a quick nudge, not a full scroll
+        const now = new Date();
+        setWheelValue(hourWheel, String(now.getHours()).padStart(2, '0'), v => selectedHour = v);
+        setWheelValue(minuteWheel, String(now.getMinutes()).padStart(2, '0'), v => selectedMinute = v);
+    }
+
+    function setTimeWheels(timeStr) {
+        if (!timeStr) return;
+        const [h, m] = timeStr.split(':');
+        const hourWheel = document.getElementById('hour-wheel');
+        const minuteWheel = document.getElementById('minute-wheel');
+        setWheelValue(hourWheel, h, v => selectedHour = v);
+        setWheelValue(minuteWheel, m, v => selectedMinute = v);
+    }
+
+    function selectAlarmMode(mode) {
+        selectedAlarmMode = mode;
+        document.querySelectorAll('#alarm-mode-toggle .mode-btn').forEach(b => {
+            b.classList.toggle('selected', b.dataset.mode === mode);
+        });
+    }
+
+    async function loadAlarmDeviceOptions() {
+        try {
+            const res = await fetch('/api/devices');
+            const devs = await res.json();
+            const container = document.getElementById('alarm-device-list');
+            // Remember what's currently checked so a refresh doesn't wipe out
+            // a selection the person is mid-way through making.
+            const previouslyChecked = new Set(
+                Array.from(container.querySelectorAll('input:checked')).map(i => i.value)
+            );
+
+            const controllable = Object.entries(devs).filter(([, info]) => info.type !== 'sensor');
+            if (controllable.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-sub); font-size: 14px;">No controllable devices yet. Add one from the Devices tab first.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            controllable.forEach(([name]) => {
+                const checked = previouslyChecked.has(name) ? 'checked' : '';
+                container.insertAdjacentHTML('beforeend', `
+                    <label style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer;">
+                        <input type="checkbox" value="${name}" ${checked} style="width:18px; height:18px; accent-color: var(--accent-cyan);">
+                        <span>${name}</span>
+                    </label>
+                `);
+            });
+        } catch (e) { console.error("Error loading alarm device options", e); }
+    }
+
+    async function setAlarm() {
+        const checked = Array.from(document.querySelectorAll('#alarm-device-list input:checked')).map(i => i.value);
+        if (checked.length === 0) { alert('Select at least one device.'); return; }
+
+        let payload;
+        if (selectedAlarmType === 'timer') {
+            const h = parseInt(selectedTimerHour, 10) || 0;
+            const m = parseInt(selectedTimerMinute, 10) || 0;
+            const s = parseInt(selectedTimerSecond, 10) || 0;
+            const totalSeconds = h * 3600 + m * 60 + s;
+            if (totalSeconds <= 0) { alert('Set a duration greater than 0.'); return; }
+            payload = { alarm_type: 'timer', duration_seconds: totalSeconds, devices: checked, mode: selectedAlarmMode };
+        } else {
+            const timeVal = `${selectedHour}:${selectedMinute}`;
+            payload = { alarm_type: 'clock', time: timeVal, devices: checked, mode: selectedAlarmMode };
+        }
+
+        try {
+            const res = await fetch('/api/alarm/set', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            renderAlarmStatus(data);
+        } catch (e) {}
+    }
+
+    async function stopAlarm() {
+        try {
+            const res = await fetch('/api/alarm/stop', { method: 'POST' });
+            const data = await res.json();
+            renderAlarmStatus(data);
+        } catch (e) {}
+    }
+
+    async function resetAlarm() {
+        try {
+            const res = await fetch('/api/alarm/reset', { method: 'POST' });
+            const data = await res.json();
+            renderAlarmStatus(data);
+            setTimeWheels('00:00');
+            selectAlarmMode('blink');
+            selectAlarmType('clock');
+            if (timerWheelsBuilt) setTimerWheels('00', '00', '00');
+            document.querySelectorAll('#alarm-device-list input').forEach(i => i.checked = false);
+        } catch (e) {}
+    }
+
+    function formatCountdown(totalSeconds) {
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = Math.floor(totalSeconds % 60);
+        return `${h}h ${m}m ${s}s`;
+    }
+
+    const MODE_LABELS = { blink: 'Blink On/Off', on: 'Turn On', off: 'Turn Off' };
+
+    function renderAlarmStatus(data) {
+        const statusEl = document.getElementById('alarm-status-text');
+        const countdownEl = document.getElementById('alarm-countdown');
+        const cardSub = document.getElementById('card-alarm-sub');
+        if (!statusEl || !countdownEl) return;
+
+        if (!data || !data.enabled) {
+            statusEl.innerText = 'No Alarm Set';
+            countdownEl.innerText = '';
+            if (cardSub) cardSub.innerText = 'No Alarm Set';
             return;
         }
 
-        const conditionMatch = text.match(/currently\s+([^.]+)\./i);
-        if (conditionMatch && conditionMatch[1]) {
-            document.getElementById('hud-condition').innerText = conditionMatch[1].toUpperCase();
+        const modeLabel = MODE_LABELS[data.mode] || 'Blink On/Off';
+
+        if (data.ringing) {
+            statusEl.innerText = `Ringing - ${data.time}`;
+            countdownEl.innerText = data.mode === 'blink'
+                ? 'Blinking devices... slide to stop'
+                : `${modeLabel} triggered`;
+            if (cardSub) cardSub.innerText = 'Ringing now!';
+            return;
         }
 
-        const tempMatch = text.match(/temperature\s+is\s+([\d.]+)/i);
-        if (tempMatch && tempMatch[1]) {
-            document.getElementById('hud-temp').innerText = `${Math.round(parseFloat(tempMatch[1]))}°C`;
-        }
-
-        const humidityMatch = text.match(/humidity\s+is\s+([\d.]+)/i);
-        if (humidityMatch && humidityMatch[1]) {
-            document.getElementById('hud-humidity').innerText = `${humidityMatch[1]}%`;
-        }
-
-        const windMatch = text.match(/wind\s+speed\s+of\s+([\d.]+)/i);
-        if (windMatch && windMatch[1]) {
-            document.getElementById('hud-wind').innerText = `${windMatch[1]} KM/H`;
-        }
-    } catch (err) {
-        document.getElementById('hud-condition').innerText = "OFFLINE";
-        console.log("Failed to load real-time Home Assistant weather metrics:", err);
+        const secs = data.seconds_left || 0;
+        statusEl.innerText = data.alarm_type === 'timer'
+            ? `Timer - rings at ${data.time}`
+            : `Set for ${data.time}`;
+        countdownEl.innerText = `${modeLabel} in ${formatCountdown(secs)}`;
+        if (cardSub) cardSub.innerText = `In ${formatCountdown(secs)}`;
     }
-}
 
-async function promptResetSalary() {
-    const amount = prompt("Enter this month's salary base amount (e.g., 500):");
-    if (amount === null || amount.trim() === "" || isNaN(amount)) return;
-    
-    try {
-        const res = await fetch('/reset_balance', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ amount: parseFloat(amount) })
-        });
-        const data = await res.json();
-        renderBankData(data);
-    } catch (err) {
-        console.log("Failed resetting user profile financial limits:", err);
-    }
-}
-
-function renderBankData(data) {
-    if (!data) return;
-    document.getElementById('hud-bank-balance').innerText = `RM${data.balance.toFixed(2)}`;
-    
-    const container = document.getElementById('hud-bank-history');
-    container.innerHTML = '';
-    
-    if (data.history && data.history.length > 0) {
-        data.history.forEach(tx => {
-            const row = document.createElement('div');
-            row.style.display = 'flex';
-            row.style.justifyContent = 'space-between';
-            row.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
-            row.style.paddingBottom = '4px';
-            
-            const isDeduct = tx.desc.includes('-');
-            const color = isDeduct ? 'var(--danger)' : 'var(--accent)';
-            
-            row.innerHTML = `<span style="color: var(--text-muted);">[${tx.date}]</span> <span style="color: ${color}; font-weight: 500;">${tx.desc}</span>`;
-            container.appendChild(row);
-        });
-    } else {
-        container.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding-top:10px;">No transaction records found</div>`;
-    }
-}
-
-async function loadBankDataOnBoot() {
-    try {
-        const res = await fetch('/get_bank_data');
-        const data = await res.json();
-        renderBankData(data);
-    } catch (err) {
-        console.log("Failed matching startup financial parameters:", err);
-    }
-}
-
-// =========================================================
-// NATIVE WEB SPEECH RUNTIME INTEGRATION ENGINE
-// =========================================================
-let recognition;
-let isListening = false;
-
-const WAKE_WORDS = ["hey alpha", "alpha", "alfa", "elsa", "alf", "play alpha"];
-
-// Forces visual assets to render styles synchronously on event states to avoid browser thread latency
-function updateVisuals() {
-    const coreRing = document.getElementById('coreRing');
-    if (isListening) {
-        if(coreRing) {
-            coreRing.style.animation = 'coreBreathe 0.8s ease-in-out infinite';
-            coreRing.style.borderColor = 'var(--danger)';
-        }
-        document.getElementById('userInput').placeholder = "Listening to voice payload...";
-        document.getElementById('hud-voice-status').innerText = "STATUS: LISTENING";
-        document.getElementById('hud-voice-status').style.color = 'var(--danger)';
-    } else {
-        if(coreRing) {
-            coreRing.style.animation = 'coreBreathe 4s ease-in-out infinite';
-            coreRing.style.borderColor = 'var(--border-color)';
-        }
-        document.getElementById('userInput').placeholder = "Awaiting terminal transaction input or wake word...";
-        document.getElementById('hud-voice-status').innerText = "STATUS: PASSIVE WATCH";
-        document.getElementById('hud-voice-status').style.color = 'var(--accent)';
-    }
-}
-
-if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRecognition();
-    
-    // Setting continuous parsing to false clears old texts completely, allowing flawless wake word catching
-    recognition.continuous = false; 
-    recognition.interimResults = false; 
-    recognition.lang = 'en-US'; 
-
-    recognition.onstart = () => {
-        updateVisuals();
-    };
-
-    recognition.onend = () => {
-        // Keeps the microphone pipeline listening persistently in a clean loop context
+    // Called every second - status text / countdown only, never touches the
+    // wheel, mode toggle or checkboxes so it doesn't fight the person mid-scroll.
+    async function pollAlarmStatus() {
         try {
-            recognition.start();
-        } catch (e) {
-            // Already running or initializing
-        }
-    };
+            const res = await fetch('/api/alarm/status');
+            const data = await res.json();
+            renderAlarmStatus(data);
+            updateAlarmRingOverlay(data);
+        } catch (e) {}
+    }
 
-    recognition.onresult = (event) => {
-        const speechPayload = event.results[0][0].transcript.toLowerCase().trim();
-        console.log("Captured speech data stream:", speechPayload);
-
-        if (!isListening) {
-            // Match spoken input parameters against targets
-            const detectedWakeWord = WAKE_WORDS.some(word => speechPayload.includes(word));
-            
-            if (detectedWakeWord) {
-                isListening = true;
-                updateVisuals(); // Shifts ring to danger-red instantly
-                playActivationChime();
-                
-                // One-Shot Mode: Check if they stated the wake word and command together ("Alpha turn off the lights")
-                let cleanCommand = speechPayload;
-                WAKE_WORDS.forEach(word => {
-                    if (cleanCommand.includes(word)) {
-                        const index = cleanCommand.indexOf(word);
-                        cleanCommand = cleanCommand.substring(index + word.length).trim();
-                    }
-                });
-                
-                if (cleanCommand.length > 0) {
-                    isListening = false;
-                    updateVisuals();
-                    submitQuery(cleanCommand);
-                } else {
-                    // Just the wake word spoken. Cycle mic frame cleanly to wait for instruction
-                    try { recognition.stop(); } catch(e){}
-                }
+    // Shows/hides the fullscreen "slide to stop" overlay in lockstep with the
+    // backend's ringing flag - this is the ONLY way to silence a ringing alarm now.
+    let overlayShownForThisRing = false;
+    function updateAlarmRingOverlay(data) {
+        const overlay = document.getElementById('alarm-ring-overlay');
+        if (!overlay) return;
+        if (data && data.ringing) {
+            document.getElementById('alarm-ring-time').innerText = data.time || '--:--';
+            if (!overlayShownForThisRing) {
+                overlay.classList.add('active');
+                resetSlideHandle();
+                overlayShownForThisRing = true;
             }
         } else {
-            // Processing actual target backend instruction payload
-            if(speechPayload !== "") {
-                isListening = false;
-                updateVisuals();
-                submitQuery(speechPayload);
-                try { recognition.stop(); } catch(e){}
+            overlay.classList.remove('active');
+            overlayShownForThisRing = false;
+        }
+    }
+
+    function resetSlideHandle() {
+        const handle = document.getElementById('slide-to-stop-handle');
+        if (handle) { handle.classList.remove('dragging', 'snap-back'); handle.style.left = '4px'; }
+    }
+
+    function initSlideToStop() {
+        const track = document.getElementById('slide-to-stop-track');
+        const handle = document.getElementById('slide-to-stop-handle');
+        if (!track || !handle) return;
+
+        let startX = 0, handleStartLeft = 4, maxLeft = 0, activePointerId = null, dragging = false;
+
+        function onPointerDown(e) {
+            activePointerId = e.pointerId;
+            dragging = true;
+            startX = e.clientX;
+            handleStartLeft = handle.offsetLeft;
+            maxLeft = track.clientWidth - handle.offsetWidth - 4;
+            handle.classList.remove('snap-back');
+            handle.classList.add('dragging');
+            try { handle.setPointerCapture(activePointerId); } catch (err) {}
+            handle.addEventListener('pointermove', onPointerMove);
+            handle.addEventListener('pointerup', onPointerUp);
+            handle.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function onPointerMove(e) {
+            if (!dragging) return;
+            e.preventDefault();
+            const dx = e.clientX - startX;
+            const newLeft = Math.min(maxLeft, Math.max(4, handleStartLeft + dx));
+            handle.style.left = `${newLeft}px`;
+        }
+
+        function onPointerUp() {
+            if (!dragging) return;
+            dragging = false;
+            handle.classList.remove('dragging');
+            handle.removeEventListener('pointermove', onPointerMove);
+            handle.removeEventListener('pointerup', onPointerUp);
+            handle.removeEventListener('pointercancel', onPointerUp);
+            try { handle.releasePointerCapture(activePointerId); } catch (err) {}
+
+            const currentLeft = handle.offsetLeft;
+            if (currentLeft >= maxLeft - 6) {
+                // Slid all the way across - stop the alarm.
+                stopAlarm();
+                overlayShownForThisRing = false;
+                document.getElementById('alarm-ring-overlay').classList.remove('active');
+                resetSlideHandle();
+            } else {
+                // Didn't make it - snap back to the start.
+                handle.classList.add('snap-back');
+                handle.style.left = '4px';
             }
         }
-    };
 
-    recognition.onerror = (event) => {
-        console.log("Speech Engine Diagnostic Notice:", event.error);
-        if(event.error === 'not-allowed') {
-            addText("SYSTEM ERR: Microphone access blocked! Enable mic permissions in browser URL bar.", "sys");
+        handle.addEventListener('pointerdown', onPointerDown);
+    }
+
+    // Called once on load (and after a fresh set/reset) - pulls the wheel,
+    // mode toggle and device checkboxes into line with the backend truth.
+    async function syncAlarmForm() {
+        try {
+            const res = await fetch('/api/alarm/status');
+            const data = await res.json();
+            renderAlarmStatus(data);
+            selectAlarmType(data.alarm_type || 'clock');
+            if (data.enabled && data.alarm_type === 'timer' && data.duration_seconds) {
+                const h = String(Math.floor(data.duration_seconds / 3600)).padStart(2, '0');
+                const m = String(Math.floor((data.duration_seconds % 3600) / 60)).padStart(2, '0');
+                const s = String(Math.floor(data.duration_seconds % 60)).padStart(2, '0');
+                if (!timerWheelsBuilt) { initTimerWheels(); timerWheelsBuilt = true; }
+                setTimerWheels(h, m, s);
+            } else if (data.enabled && data.time) {
+                setTimeWheels(data.time);
+            }
+            selectAlarmMode(data.mode || 'blink');
+            document.querySelectorAll('#alarm-device-list input').forEach(i => {
+                i.checked = (data.devices || []).includes(i.value);
+            });
+        } catch (e) {}
+    }
+
+    // Banking Details Logic
+    async function loadBankData() {
+        try {
+            const res = await fetch('/get_bank_data');
+            const data = await res.json();
+            renderBank(data);
+        } catch(e){}
+    }
+
+    function renderBank(data) {
+        if(!data) return;
+        const balStr = `RM${data.balance.toFixed(2)}`;
+        document.getElementById('card-balance').innerText = balStr;
+        document.getElementById('full-balance').innerText = balStr;
+        
+        const txContainer = document.getElementById('tx-container');
+        txContainer.innerHTML = '';
+        data.history.forEach(tx => {
+            const isDeduct = tx.desc.includes('-');
+            const color = isDeduct ? '#f87171' : '#34d399';
+            txContainer.innerHTML += `
+                <div class="tx-item">
+                    <div>
+                        <div style="font-weight:500; color:${color}">${tx.desc}</div>
+                        <div style="font-size:12px; color:var(--text-sub); margin-top:2px;">${tx.date}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    async function promptResetBalance() {
+        const amt = prompt("Enter base salary value:");
+        if(!amt || isNaN(amt)) return;
+        const res = await fetch('/reset_balance', {
+            method: 'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({amount: parseFloat(amt)})
+        });
+        const data = await res.json();
+        renderBank(data);
+    }
+
+    async function promptAdjustBalance(action) {
+        const label = action === 'add' ? 'add' : 'subtract';
+        const amt = prompt(`Enter amount to ${label}:`);
+        if(!amt || isNaN(amt) || parseFloat(amt) <= 0) return;
+        const res = await fetch('/adjust_balance', {
+            method: 'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({amount: parseFloat(amt), action: action})
+        });
+        const data = await res.json();
+        renderBank(data);
+    }
+
+    // System Stats Fetcher
+    setInterval(async () => {
+        try {
+            const res = await fetch('/system_stats');
+            const data = await res.json();
+            document.getElementById('cpu-text').innerText = `${Math.round(data.cpu)}%`;
+            document.getElementById('ram-text').innerText = `${Math.round(data.ram)}%`;
+            document.getElementById('cpu-bar').style.width = `${data.cpu}%`;
+            document.getElementById('ram-bar').style.width = `${data.ram}%`;
+        } catch(e){}
+    }, 3000);
+
+    // AI Speech & Command Processor
+    // ONE listening session that stays open the whole time (continuous mode).
+    // The wake word, your command and Alpha's reply all happen inside that same
+    // session, so the mic never has to be closed and reopened between them.
+    // That matters because phones (especially iPhone/Safari) often refuse to
+    // reopen the mic unless you tap the screen - which is why it used to work
+    // the first time (you tapped) and then go deaf.
+    //   'wake'    -> waiting for the wake word
+    //   'command' -> wake word heard, collecting your command
+    //   'busy'    -> Alpha is answering (mic stays open, but we ignore what it hears)
+    // Add ?debug to the address (e.g. https://.../?debug) to see a live log on screen.
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const WAKE_WORDS = ["hey alpha", "hey alfa", "alpha", "alfa", "elsa", "alf"];
+    const SILENCE_MS = 1500;      // send the command after 1.5s of quiet
+    const NO_SPEECH_MS = 7000;    // give up if nothing is said after the wake word
+    const MAX_COMMAND_MS = 15000; // hard limit for one command
+    const IS_ANDROID = /Android/i.test(navigator.userAgent);
+    const DEBUG = new URLSearchParams(location.search).has('debug');
+
+    let recognition = null;
+    let isListening = false;
+    let aiMode = 'off';           // 'off' | 'wake' | 'command' | 'busy'
+    let wakeEnabled = false;      // mic permission given and voice switched on
+    let paused = false;           // browser refused to reopen the mic - waiting for a tap
+    let heardText = '';           // the command heard so far
+    let lastLen = 0;              // how many results the current session has produced
+    let ignoreBefore = 0;         // results before this index are old (e.g. Alpha's own voice)
+    let cmdIndex = 0;             // result index where the current command starts
+    let quickFails = 0;           // sessions that died straight away, in a row
+    let lastTranscript = '';      // newest thing the browser heard (lowercase)
+    let consumed = '';            // Android only: words already dealt with, to skip next time
+    let micBlockedMsg = '';
+    let micRequest = null;
+    let lastStartAt = 0;
+    let silenceTimer = null, noSpeechTimer = null, maxTimer = null, restartTimer = null;
+
+    function log(msg) {
+        if (!DEBUG) return;
+        let box = document.getElementById('voice-debug');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'voice-debug';
+            box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;max-height:30vh;overflow:auto;' +
+                'background:rgba(0,0,0,0.85);color:#7dd3fc;font:11px monospace;padding:6px;border-radius:8px;' +
+                'z-index:10000;white-space:pre-wrap;pointer-events:none;';
+            document.body.appendChild(box);
         }
-    };
-
-    // Auto-boot continuous passive tracking context immediately on document execution
-    setTimeout(() => { 
-        try { recognition.start(); } catch(e){} 
-    }, 500);
-
-} else {
-    document.getElementById('hud-voice-status').innerText = "STATUS: NO WEB MIC API";
-    document.getElementById('hud-voice-status').style.color = 'var(--danger)';
-}
-
-function toggleSpeech(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation(); 
+        box.textContent = (new Date().toLocaleTimeString() + ' [' + aiMode + '] ' + msg + '\n' + box.textContent).slice(0, 4000);
     }
-    if (!recognition) {
-        alert("Web Speech recognition engine is unsupported on this browser agent window profile.");
-        return;
-    }
-    
-    window.speechSynthesis.cancel(); 
 
-    if (isListening) {
-        isListening = false;
-        updateVisuals(); // Instant UI drop to cyan
-        try { recognition.stop(); } catch(e){}
-    } else {
-        isListening = true;
-        updateVisuals(); // Instant UI jump to danger-red
-        playActivationChime();
-        try { recognition.stop(); } catch(e){}
-    }
-}
+    function setListeningUI(active) {
+        isListening = active;
+        const aiBox = document.querySelector('.ai-card');
+        const mainCircle = document.getElementById('main-ai-circle');
+        const statusDesc = document.getElementById('ai-status-desc');
+        const cardSub = document.getElementById('card-ai-sub');
 
-// Initial Run Sequence
-updateHUDDate();
-updateHUDWeather();
-updateHUDSystemStats();
-loadBankDataOnBoot();
-setInterval(updateHUDSystemStats, 3000);
+        if(active) {
+            aiBox.classList.add('listening');
+            mainCircle.classList.add('listening');
+            statusDesc.innerText = "Listening to your voice command...";
+            cardSub.innerText = "Listening...";
+        } else {
+            aiBox.classList.remove('listening');
+            mainCircle.classList.remove('listening');
+            statusDesc.innerText = micBlockedMsg || "Tap circle or say 'Hey Alpha'";
+            cardSub.innerText = paused ? "Tap to wake" : "Tap to speak";
+        }
+    }
+
+    function setStatus(text) {
+        document.getElementById('ai-status-desc').innerText = text;
+    }
+
+    function clearTimers() {
+        clearTimeout(silenceTimer);
+        clearTimeout(noSpeechTimer);
+        clearTimeout(maxTimer);
+        silenceTimer = noSpeechTimer = maxTimer = null;
+    }
+
+    // Returns the text after the wake word, or null if no wake word was said.
+    // Whole-word matching so "half" doesn't trigger "alf", and punctuation in
+    // between is fine, so "Hey, Alpha." still counts.
+    function textAfterWakeWord(text) {
+        const lower = text.toLowerCase();
+        for (const w of WAKE_WORDS) {
+            const pattern = '\\b' + w.split(' ').join('[\\s,.!?]+') + '\\b';
+            const m = lower.match(new RegExp(pattern));
+            if (m) return lower.slice(m.index + m[0].length).replace(/^[\s,.!?]+/, '').trim();
+        }
+        return null;
+    }
+
+    // Android Chrome can keep repeating earlier words at the start of its newest
+    // result ("hey alpha turn on light ... what time is it"). Strip the part we
+    // already dealt with so old words don't get sent again.
+    function freshText(result) {
+        const t = result[0].transcript;
+        if (IS_ANDROID && consumed && t.toLowerCase().startsWith(consumed)) return t.slice(consumed.length);
+        return t;
+    }
+
+    // Builds the command from the results since the wake word.
+    // Android Chrome repeats earlier words inside its newest result, so there we
+    // only read the newest one; other browsers give separate pieces we join up.
+    function collectCommand(results) {
+        const start = IS_ANDROID ? Math.max(cmdIndex, results.length - 1) : cmdIndex;
+        const parts = [];
+        for (let i = start; i < results.length; i++) {
+            let t = freshText(results[i]);
+            const rest = textAfterWakeWord(t);
+            if (rest !== null) t = rest;
+            if (t.trim()) parts.push(t.trim());
+        }
+        return parts.join(' ').trim();
+    }
+
+    // ---------- MIC PERMISSION (asked once) ----------
+    async function micPermissionState() {
+        try {
+            const p = await navigator.permissions.query({ name: 'microphone' });
+            // If you allow the mic later from the browser's site settings, start right away
+            p.onchange = () => {
+                if (p.state === 'granted' && !wakeEnabled) {
+                    micBlockedMsg = '';
+                    wakeEnabled = true;
+                    goToWake();
+                }
+            };
+            return p.state;            // 'granted' | 'prompt' | 'denied'
+        } catch (e) {
+            return 'unknown';          // browser can't tell us - we'll ask on first tap
+        }
+    }
+
+    // Asks for the mic one time. The browser saves the answer for this site,
+    // so once you pick "Allow" it won't ask again on later visits.
+    function enableMic() {
+        if (micRequest) return micRequest;   // already asking - don't pop up twice
+        micRequest = (async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                // We only needed the permission - release the mic for speech recognition
+                stream.getTracks().forEach(t => t.stop());
+                micBlockedMsg = '';
+                wakeEnabled = true;
+                paused = false;
+                goToWake();
+                return true;
+            } catch (e) {
+                micBlockedMsg = "Mic blocked - allow it in this site's settings";
+                setListeningUI(false);
+                return false;
+            }
+        })();
+        micRequest.finally(() => { micRequest = null; });
+        return micRequest;
+    }
+
+    // ---------- RECOGNIZER ----------
+    function stopRecognizer() {
+        clearTimeout(restartTimer);
+        if (recognition) {
+            const r = recognition;
+            recognition = null;   // set first so its onend knows we stopped it on purpose
+            try { r.abort(); } catch (err) {}
+        }
+    }
+
+    // The browser refused to (re)open the mic without a tap. Wait for one.
+    function pause(msg) {
+        log('paused: ' + msg);
+        paused = true;
+        clearTimeout(restartTimer);
+        clearTimers();
+        if (aiMode === 'command') aiMode = 'wake';
+        micBlockedMsg = msg;
+        setListeningUI(false);
+    }
+
+    // Called from a tap - starting the mic inside a tap always works, even on iPhone.
+    function resumeListening() {
+        log('resumed by tap');
+        paused = false;
+        micBlockedMsg = '';
+        quickFails = 0;
+        if (aiMode === 'off') aiMode = 'wake';
+        setListeningUI(aiMode === 'command');
+        if (!recognition) startRecognizer();
+    }
+
+    function scheduleRestart(delay = 250) {
+        clearTimeout(restartTimer);
+        if (!wakeEnabled || document.visibilityState !== 'visible' || aiMode === 'off' || paused) return;
+        restartTimer = setTimeout(startRecognizer, delay);
+    }
+
+    function startRecognizer() {
+        if (recognition || !SR || paused) return;
+        const r = new SR();
+        r.continuous = true;           // keep ONE session open - no reopening between wake word and command
+        r.interimResults = true;
+        r.maxAlternatives = 1;
+
+        r.onstart = () => log('mic open');
+
+        r.onresult = (e) => {
+            if (recognition !== r) return;
+            const results = e.results;
+            lastLen = results.length;
+            const idx = results.length - 1;
+            const latest = results[idx];
+            lastTranscript = latest[0].transcript.toLowerCase();
+            log('heard: "' + latest[0].transcript + '"' + (latest.isFinal ? ' (final)' : ''));
+
+            // While Alpha is talking the mic stays open, but we ignore what it hears
+            if (aiMode !== 'wake' && aiMode !== 'command') return;
+            if (idx < ignoreBefore) return;
+
+            if (aiMode === 'wake') {
+                if (textAfterWakeWord(freshText(latest)) === null) return;   // no wake word - ignore
+                log('wake word!');
+                enterCommandMode(idx);
+            }
+
+            const text = collectCommand(results);
+            if (!text) return;               // just "hey alpha" so far - keep waiting
+            clearTimeout(noSpeechTimer);
+            heardText = text;
+            setStatus(`"${text}"`);
+            // Send once you stop talking (sooner if the browser says the sentence is done)
+            clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(finishCommand, latest.isFinal ? 300 : SILENCE_MS);
+        };
+
+        r.onerror = (e) => {
+            log('error: ' + e.error);
+            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                // Usually the phone wanting a tap before reopening the mic.
+                // Only treat it as "blocked" if the permission is really denied.
+                pause("Tap anywhere to wake Alpha up again");
+                micPermissionState().then(state => {
+                    if (state === 'denied') {
+                        wakeEnabled = false;
+                        micBlockedMsg = "Mic blocked - allow it in this site's settings";
+                        setListeningUI(false);
+                    }
+                });
+            }
+            // Other errors (no-speech, network, aborted...) just end the session - onend reopens it
+        };
+
+        r.onend = () => {
+            if (recognition !== r) return;   // we stopped it ourselves
+            recognition = null;
+            log('mic closed by browser');
+            clearTimeout(silenceTimer);
+            // Session ended mid-command - send what we already heard
+            if (aiMode === 'command' && heardText.trim()) finishCommand();
+            // A new session starts counting results from 0 again
+            lastLen = 0; ignoreBefore = 0; cmdIndex = 0;
+            lastTranscript = ''; consumed = '';
+
+            const quick = Date.now() - lastStartAt < 1000;
+            quickFails = quick ? quickFails + 1 : 0;
+            if (quickFails >= 5) { pause("Tap anywhere to wake Alpha up again"); return; }
+            scheduleRestart(quick ? 1000 : 250);
+        };
+
+        recognition = r;
+        lastStartAt = Date.now();
+        lastLen = 0; ignoreBefore = 0;
+        lastTranscript = ''; consumed = '';
+        try {
+            r.start();
+        } catch (err) {
+            log('start failed: ' + err.message);
+            recognition = null;
+            quickFails++;
+            if (quickFails >= 5) pause("Tap anywhere to wake Alpha up again");
+            else scheduleRestart(1000);
+        }
+    }
+
+    // ---------- MODES ----------
+    function enterCommandMode(fromIndex) {
+        clearTimers();
+        aiMode = 'command';
+        cmdIndex = fromIndex;
+        heardText = '';
+        setListeningUI(true);
+        noSpeechTimer = setTimeout(backToWake, NO_SPEECH_MS);
+        maxTimer = setTimeout(finishCommand, MAX_COMMAND_MS);
+    }
+
+    function finishCommand() {
+        if (aiMode !== 'command') return;
+        const text = heardText.trim();
+        clearTimers();
+        heardText = '';
+        if (text) sendPayloadToAI(text);
+        else backToWake();
+    }
+
+    function backToWake() {
+        clearTimers();
+        aiMode = 'wake';
+        heardText = '';
+        ignoreBefore = lastLen;          // forget anything heard before this moment
+        consumed = IS_ANDROID ? lastTranscript : '';
+        setListeningUI(false);
+        log('waiting for wake word');
+        if (!recognition) scheduleRestart();
+    }
+
+    function goToWake() {
+        if (!wakeEnabled || document.visibilityState !== 'visible') {
+            aiMode = 'off';
+            setListeningUI(false);
+            return;
+        }
+        backToWake();
+    }
+
+    // ---------- TAP / TEXT ----------
+    async function toggleAI() {
+        if (!SR) return alert("Web Speech recognition unsupported on this browser.");
+        if (!window.isSecureContext) return alert("The mic only works over HTTPS on a phone. Open this page with https://");
+        if (aiMode === 'busy') return;
+        if (!wakeEnabled) {
+            const ok = await enableMic();
+            if (!ok) return;
+        }
+        if (paused) resumeListening();
+        if (aiMode === 'command') { finishCommand(); return; }   // tap again = "I'm done talking"
+        consumed = IS_ANDROID ? lastTranscript : '';
+        enterCommandMode(lastLen);       // tap = skip the wake word, next thing you say is the command
+        if (!recognition) startRecognizer();
+    }
+
+    async function sendTextCommand() {
+        const input = document.getElementById('ai-text-input');
+        if(!input.value.trim()) return;
+        const text = input.value;
+        input.value = '';
+        await sendPayloadToAI(text);
+    }
+
+    function handleInputKey(e) {
+        if(e.key === 'Enter') sendTextCommand();
+    }
+
+    async function sendPayloadToAI(messageText) {
+        clearTimers();
+        aiMode = 'busy';                 // mic stays open, results are ignored until we're done
+        setListeningUI(false);
+        setStatus("Processing command...");
+        log('sending: "' + messageText + '"');
+
+        let reply = '';
+        try {
+            const res = await fetch('/ask', {
+                method: 'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({message: messageText})
+            });
+            const data = await res.json();
+            reply = data.response || '';
+            if(data.bank) renderBank(data.bank);
+            if(data.devices_updated) { loadDevices(); loadAlarmDeviceOptions(); }
+        } catch(e) {}
+
+        speakThenResume(reply);
+    }
+
+    // Speak response aloud, then go back to waiting for the wake word
+    function speakThenResume(text) {
+        // Short pause after speaking so the tail end of Alpha's own voice is ignored
+        const resumeSoon = () => setTimeout(goToWake, 500);
+        if (!text || !window.speechSynthesis) { resumeSoon(); return; }
+        let resumed = false;
+        let fallback = null;
+        const resume = () => {
+            if (resumed) return;
+            resumed = true;
+            clearTimeout(fallback);
+            resumeSoon();
+        };
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.onend = resume;
+        utterance.onerror = resume;
+        // Some phones never fire onend - resume anyway after a rough reading time
+        fallback = setTimeout(resume, Math.max(4000, text.length * 100));
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+
+    // Phones kill the mic when you switch apps - restart when you come back
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            clearTimers();
+            stopRecognizer();
+            aiMode = 'off';
+            setListeningUI(false);
+        } else if (wakeEnabled && aiMode === 'off') {
+            goToWake();
+        }
+    });
+
+    // Any tap on the page: first time -> ask for the mic once;
+    // if the phone stopped listening -> start it again (taps always work)
+    document.addEventListener('pointerdown', () => {
+        if (!SR || !window.isSecureContext) return;
+        if (!wakeEnabled) { enableMic(); return; }
+        if (paused) resumeListening();
+    });
+
+    // Startup: if the mic was already allowed before, start listening for
+    // "Hey Alpha" straight away with no popup. Otherwise wait for one tap.
+    async function initVoice() {
+        if (!SR) return;
+        if (!window.isSecureContext) {
+            micBlockedMsg = "Mic needs HTTPS - open this page with https://";
+            setListeningUI(false);
+            return;
+        }
+        const state = await micPermissionState();
+        log('mic permission: ' + state + (IS_ANDROID ? ' (Android)' : ''));
+        if (state === 'granted') {
+            wakeEnabled = true;
+            goToWake();
+        } else if (state === 'denied') {
+            micBlockedMsg = "Mic blocked - allow it in this site's settings";
+            setListeningUI(false);
+        } else {
+            micBlockedMsg = "Tap anywhere to turn on the mic";
+            setListeningUI(false);
+        }
+    }
+    initVoice();
+
+    // Keep device cards in sync with reality every few seconds
+    // (e.g. if a light is switched on by a physical wall switch or the HA app)
+    setInterval(refreshDeviceStates, 5000);
+    setInterval(loadAlarmDeviceOptions, 5000);
+
+    // Live alarm countdown / ringing status (text only - doesn't touch the form)
+    setInterval(pollAlarmStatus, 1000);
+
+    // Startup Initialization
+    loadDevices();
+    loadBankData();
+    initTimeWheels();
+    initSlideToStop();
+    loadAlarmDeviceOptions().then(syncAlarmForm);
+    pollAlarmStatus(); // catch an already-ringing alarm immediately, don't wait for the 1s interval
 </script>
-
 </body>
 </html>

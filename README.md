@@ -12,10 +12,9 @@ Alpha Mobile is a Flask-based personal assistant that understands natural langua
 - **Local Bank Ledger** – Track income/expenses with persistent storage (JSON).  
   - Add or deduct amounts using phrases like *"deduct RM50 from bank account"* or *"deposit RM200"*.
 - **Discord Forwarding** – Send any response to a Discord channel (optional).
-- **DeepSeek AI Fallback** – For open‑ended questions, the assistant queries DeepSeek via a browser automation.
 - **Device Management** – Add new devices on the fly via chat (e.g., `device kitchen fan, switch.kitchen_fan, switch`).
 - **System Stats** – Endpoint to get CPU/RAM usage.
-- **Open YouTube** – Opens YouTube in your default browser.
+
 
 ---
 
